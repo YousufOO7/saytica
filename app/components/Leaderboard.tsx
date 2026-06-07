@@ -4,6 +4,7 @@
 
 import { useState, useEffect } from 'react';
 import { Model } from '@/lib/data';
+import Table from '../shared/Table';
 
 type SortField = 'accuracy' | 'latencyMs' | 'costPer1k';
 type SortDirection = 'asc' | 'desc';
@@ -70,15 +71,69 @@ export default function Leaderboard() {
     }
   };
 
+  // Table headers
+  const headers = [
+    'Model',
+    'Provider',
+    `Accuracy ${sortField === 'accuracy' ? (sortDirection === 'desc' ? '↓' : '↑') : ''}`,
+    `Latency (ms) ${sortField === 'latencyMs' ? (sortDirection === 'desc' ? '↓' : '↑') : ''}`,
+    `Cost /1k ${sortField === 'costPer1k' ? (sortDirection === 'desc' ? '↓' : '↑') : ''}`,
+    'Evaluated'
+  ];
+
+  // Render row function
+  const renderRow = (model: Model, ) => {
+    // Sort handlers for each column
+    const getSortHandler = (field: SortField) => {
+      return () => handleSort(field);
+    };
+
+    return (
+      <>
+        <td 
+          className="px-6 py-4 whitespace-nowrap text-sm font-medium cursor-pointer hover:text-blue-600"
+          onClick={getSortHandler('accuracy')}
+        >
+          {model.name}
+        </td>
+        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">
+          {model.provider}
+        </td>
+        <td 
+          className="px-6 py-4 whitespace-nowrap text-sm font-mono cursor-pointer hover:text-blue-600"
+          onClick={getSortHandler('accuracy')}
+        >
+          {formatValue(model.accuracy, 'accuracy')}
+        </td>
+        <td 
+          className="px-6 py-4 whitespace-nowrap text-sm font-mono cursor-pointer hover:text-blue-600"
+          onClick={getSortHandler('latencyMs')}
+        >
+          {model.latencyMs.toLocaleString()}ms
+        </td>
+        <td 
+          className="px-6 py-4 whitespace-nowrap text-sm font-mono cursor-pointer hover:text-blue-600"
+          onClick={getSortHandler('costPer1k')}
+        >
+          {formatValue(model.costPer1k, 'costPer1k')}
+        </td>
+        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+          {getDateDisplay(model.evaluatedAt)}
+        </td>
+      </>
+    );
+  };
+
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-end">
+      {/* Header Section */}
+      <div className="flex justify-between items-end flex-wrap gap-4">
         <div>
           <h2 className="text-3xl font-semibold tracking-tight">Model Leaderboard</h2>
           <p className="text-zinc-500 mt-1">Compare AI models across quality, speed and cost</p>
         </div>
         
-        <div className="relative w-80">
+        <div className="relative w-full sm:w-80">
           <input
             type="text"
             placeholder="Search models or providers..."
@@ -92,63 +147,24 @@ export default function Leaderboard() {
         </div>
       </div>
 
-      <div className="bg-white dark:bg-zinc-900 rounded-3xl shadow-sm border border-zinc-100 dark:border-zinc-800 overflow-hidden">
-        <table className="w-full">
-          <thead>
-            <tr className="border-b border-zinc-100 dark:border-zinc-800">
-              <th className="px-8 py-5 text-left text-sm font-semibold text-zinc-500">Model</th>
-              <th className="px-8 py-5 text-left text-sm font-semibold text-zinc-500">Provider</th>
-              <th 
-                className="px-8 py-5 text-left text-sm font-semibold text-zinc-500 table-header"
-                onClick={() => handleSort('accuracy')}
-              >
-                Accuracy {sortField === 'accuracy' && (sortDirection === 'desc' ? '↓' : '↑')}
-              </th>
-              <th 
-                className="px-8 py-5 text-left text-sm font-semibold text-zinc-500 table-header"
-                onClick={() => handleSort('latencyMs')}
-              >
-                Latency (ms) {sortField === 'latencyMs' && (sortDirection === 'desc' ? '↓' : '↑')}
-              </th>
-              <th 
-                className="px-8 py-5 text-left text-sm font-semibold text-zinc-500 table-header"
-                onClick={() => handleSort('costPer1k')}
-              >
-                Cost /1k {sortField === 'costPer1k' && (sortDirection === 'desc' ? '↓' : '↑')}
-              </th>
-              <th className="px-8 py-5 text-left text-sm font-semibold text-zinc-500">Evaluated</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
-            {loading ? (
-              <tr><td colSpan={6} className="px-8 py-12 text-center text-zinc-500">Loading models...</td></tr>
-            ) : filteredAndSorted.length === 0 ? (
-              <tr><td colSpan={6} className="px-8 py-12 text-center text-zinc-500">No models found</td></tr>
-            ) : (
-              filteredAndSorted.map((model, idx) => (
-                <tr key={model.id} className="hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors">
-                  <td className="px-8 py-5 font-medium">{model.name}</td>
-                  <td className="px-8 py-5 text-zinc-600 dark:text-zinc-400">{model.provider}</td>
-                  <td className="px-8 py-5 font-mono text-sm">
-                    {formatValue(model.accuracy, 'accuracy')}
-                  </td>
-                  <td className="px-8 py-5 font-mono text-sm">
-                    {model.latencyMs.toLocaleString()}ms
-                  </td>
-                  <td className="px-8 py-5 font-mono text-sm">
-                    {formatValue(model.costPer1k, 'costPer1k')}
-                  </td>
-                  <td className="px-8 py-5 text-sm text-zinc-500">
-                    {getDateDisplay(model.evaluatedAt)}
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+      {/* Reusable Table Component */}
+      <div className="overflow-x-auto border rounded-lg">
+        <Table
+        headers={headers}
+        data={filteredAndSorted}
+        renderRow={renderRow}
+        isLoading={loading}
+        onRowClick={(model) => console.log('Clicked model:', model)}
+      />
       </div>
 
-      <div className="text-xs text-zinc-500 flex gap-6 justify-center">
+      {/* Scroll indicator for mobile */}
+      <div className="text-center text-xs text-zinc-400 sm:hidden">
+        ← Scroll horizontally to see more →
+      </div>
+
+      {/* Footer Info */}
+      <div className="text-xs text-zinc-500 flex gap-6 justify-center flex-wrap">
         <div>↓ Higher accuracy is better</div>
         <div>↓ Lower latency & cost is better</div>
         <div>Null values shown as —</div>
