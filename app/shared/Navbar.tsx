@@ -20,7 +20,7 @@ export default function Navbar({ role, onRoleChange, activeTab, onTabChange }: N
           {/* Logo and Title */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center text-white font-bold text-xl flex-shrink-0">
+              <div className="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center text-white font-bold text-xl shrink-0">
                 S
               </div>
               <div>

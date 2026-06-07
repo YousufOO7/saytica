@@ -165,7 +165,7 @@ export default function TaskBoard({ role }: TaskBoardProps) {
           <div className="lg:col-span-12 mt-2 sm:mt-4">
             <h3 className="font-semibold mb-3 sm:mb-4 text-base sm:text-lg">All Project Tasks</h3>
             <div className="bg-white dark:bg-zinc-900 rounded-2xl sm:rounded-3xl overflow-x-auto border">
-              <div className="min-w-[600px] md:max-w-7xl mx-auto">
+              <div className="min-w-150 md:max-w-7xl mx-auto">
                 <table className="w-full">
                   <thead>
                     <tr className="border-b">
